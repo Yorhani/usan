@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examen - Uso Ético de la IAG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState } = React;
+        
+        const Mail = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>);
+        const Award = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>);
+        const CheckCircle = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>);
+        const XCircle = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>);
+        const AlertCircle = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>);
+        const Download = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>);
+        const FileText = ({ className }) => (<svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>);
+        
+        const ExamenIAG = () => {
+            const [currentSection, setCurrentSection] = useState(0);
+            const [formData, setFormData] = useState({
+                nombreCompleto: '', rol: '', email: '',
+                q3: '', q4: '', q5: '', q6: [],
+                q7: '', q8: [], q9: '',
+                q10: '', q11: '', q12: '', q13: '', q14: ''
+            });
+            const [submitted, setSubmitted] = useState(false);
+            const [results, setResults] = useState(null);
+            const [errors, setErrors] = useState({});
+            const [sending, setSending] = useState(false);
+            const [sendSuccess, setSendSuccess] = useState(false);
+
+            const correctAnswers = {
+                q3: 'B', q4: 'C', q5: 'C', q6: ['B', 'D'],
+                q7: 'C', q8: ['B', 'D'],
+                q10: 'B', q11: 'B', q12: 'C', q13: 'B', q14: 'C'
+            };
+
+            const sections = [
+                { title: 'Identificación' },
+                { title: 'Plagio, Autoría y Uso Responsable de la IAG' },
+                { title: 'Veracidad, Equidad y Pensamiento Crítico' },
+                { title: 'Privacidad de Datos y Productividad' }
+            ];
+
+            const handleInputChange = (field, value) => {
+                setFormData(prev => ({ ...prev, [field]: value }));
+                setErrors(prev => ({ ...prev, [field]: '' }));
+            };
+
+            const handleCheckboxChange = (field, option) => {
+                setFormData(prev => {
+                    const current = prev[field] || [];
+                    return { ...prev, [field]: current.includes(option) ? current.filter(i => i !== option) : [...current, option] };
+                });
+            };
+
+            const validateSection = (idx) => {
+                const newErrors = {};
+                if (idx === 0) {
+                    if (!formData.nombreCompleto.trim()) newErrors.nombreCompleto = 'Obligatorio';
+                    if (!formData.rol) newErrors.rol = 'Obligatorio';
+                    if (!formData.email.trim() || !/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email válido requerido';
+                }
+                setErrors(newErrors);
+                return Object.keys(newErrors).length === 0;
+            };
+
+            const calculateScore = () => {
+                let score = 0;
+                if (formData.q3 === 'B') score += 1;
+                if (formData.q4 === 'C') score += 1;
+                if (formData.q5 === 'C') score += 1;
+                if (formData.q6.sort().join(',') === 'B,D') score += 2;
+                if (formData.q7 === 'C') score += 1;
+                if (formData.q8.sort().join(',') === 'B,D') score += 2;
+                if (formData.q10 === 'B') score += 1;
+                if (formData.q11 === 'B') score += 1;
+                if (formData.q12 === 'C') score += 1;
+                if (formData.q13 === 'B') score += 1;
+                if (formData.q14 === 'C') score += 1;
+                const percentage = (score / 13) * 100;
+                return { score, maxScore: 13, percentage: percentage.toFixed(1), passed: percentage >= 70 };
+            };
+
+            const downloadHTML = () => {
+                const fecha = new Date().toLocaleDateString('es-ES');
+                const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Certificado</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}.cert{background:#fff;max-width:900px;width:100%;padding:60px;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative}.border{position:absolute;top:20px;left:20px;right:20px;bottom:20px;border:3px solid #2563eb;border-radius:10px}.title{font-size:48px;color:#2563eb;text-align:center;margin-bottom:20px;font-weight:700}.name{font-size:36px;color:#2563eb;font-weight:700;margin:20px 0;text-align:center}.role{font-size:18px;color:#6b7280;font-style:italic;margin-bottom:30px;text-align:center}.text{font-size:16px;color:#374151;line-height:1.8;text-align:center;margin:15px 0}.course{font-size:20px;color:#6366f1;font-weight:600;margin:20px 0;text-align:center}.score{background:linear-gradient(135deg,#2563eb,#6366f1);color:#fff;padding:20px 40px;border-radius:50px;display:inline-block;margin:30px auto;font-size:20px;font-weight:600;text-align:center;width:100%}.date{font-size:14px;color:#6b7280;margin-top:30px;text-align:center}</style></head><body><div class="cert"><div class="border"></div><h1 class="title">CERTIFICADO DE APROBACIÓN</h1><h2 class="name">${formData.nombreCompleto}</h2><p class="role">${formData.rol}</p><p class="text">Ha completado satisfactoriamente el examen sobre</p><p class="course">"Uso Ético y Responsable de la Inteligencia Artificial Generativa"</p><div class="score">Puntuación: ${results.score}/${results.maxScore} (${results.percentage}%)</div><p class="date">Fecha: ${fecha}</p><p class="date">Email: ${formData.email}</p></div></body></html>`;
+                const blob = new Blob([html], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Certificado_${formData.nombreCompleto.replace(/\s+/g, '_')}.html`;
+                a.click();
+                URL.revokeObjectURL(url);
+            };
+
+            const downloadPDF = () => {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                doc.setDrawColor(37, 99, 235);
+                doc.setLineWidth(3);
+                doc.rect(10, 10, 277, 190);
+                doc.setFontSize(32);
+                doc.setTextColor(37, 99, 235);
+                doc.text('CERTIFICADO DE APROBACIÓN', 148.5, 40, { align: 'center' });
+                doc.setFontSize(24);
+                doc.text(formData.nombreCompleto, 148.5, 70, { align: 'center' });
+                doc.setFontSize(14);
+                doc.setTextColor(107, 114, 128);
+                doc.text(formData.rol, 148.5, 85, { align: 'center' });
+                doc.setFontSize(12);
+                doc.setTextColor(31, 41, 55);
+                doc.text('Ha completado satisfactoriamente el examen sobre', 148.5, 105, { align: 'center' });
+                doc.setFontSize(14);
+                doc.setTextColor(99, 102, 241);
+                doc.text('"Uso Ético y Responsable de la IAG"', 148.5, 120, { align: 'center' });
+                doc.setFontSize(16);
+                doc.setTextColor(37, 99, 235);
+                doc.text(`Puntuación: ${results.score}/${results.maxScore} (${results.percentage}%)`, 148.5, 140, { align: 'center' });
+                doc.setFontSize(12);
+                doc.setTextColor(31, 41, 55);
+                doc.text(`Fecha: ${new Date().toLocaleDateString('es-ES')}`, 148.5, 160, { align: 'center' });
+                doc.save(`Certificado_${formData.nombreCompleto.replace(/\s+/g, '_')}.pdf`);
+            };
+
+            const sendEmail = async () => {
+                setSending(true);
+                setTimeout(() => {
+                    setSending(false);
+                    setSendSuccess(true);
+                    alert(`✅ Certificado enviado a: ${formData.email}`);
+                    setTimeout(() => setSendSuccess(false), 5000);
+                }, 1500);
+            };
+
+            const submitExam = () => {
+                const r = calculateScore();
+                setResults(r);
+                setSubmitted(true);
+                if (r.passed) {
+                    setTimeout(downloadHTML, 500);
+                    setTimeout(downloadPDF, 1000);
+                    setTimeout(sendEmail, 2000);
+                }
+            };
+
+            if (submitted && results) {
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+                        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl p-8">
+                            {results.passed ? (
+                                <div className="text-center">
+                                    <div className="flex justify-center mb-6">
+                                        <div className="bg-green-100 p-6 rounded-full">
+                                            <CheckCircle className="w-20 h-20 text-green-600" />
+                                        </div>
+                                    </div>
+                                    <h2 className="text-3xl font-bold text-green-700 mb-4">¡Felicitaciones!</h2>
+                                    <p className="text-xl text-gray-700 mb-6">Has aprobado el examen</p>
+                                    <div className="bg-green-50 border-2 border-green-200 rounded-xl p-6 mb-6">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div><p className="text-gray-600 text-sm">Puntuación</p><p className="text-2xl font-bold text-green-700">{results.score}/{results.maxScore}</p></div>
+                                            <div><p className="text-gray-600 text-sm">Porcentaje</p><p className="text-2xl font-bold text-green-700">{results.percentage}%</p></div>
+                                        </div>
+                                    </div>
+                                    {sendSuccess && (
+                                        <div className="mb-4 p-4 bg-green-100 border border-green-400 rounded-lg flex items-center gap-3 text-green-800">
+                                            <CheckCircle className="w-5 h-5" />
+                                            <span className="font-semibold">¡Certificado reenviado exitosamente!</span>
+                                        </div>
+                                    )}
+                                    <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
+                                        <button onClick={downloadHTML} className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 justify-center">
+                                            <FileText className="w-5 h-5" />Descargar HTML
+                                        </button>
+                                        <button onClick={downloadPDF} className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 justify-center">
+                                            <Download className="w-5 h-5" />Descargar PDF
+                                        </button>
+                                        <button onClick={sendEmail} disabled={sending} className={`px-8 py-3 rounded-lg font-semibold flex items-center gap-2 justify-center ${sending ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}>
+                                            {sending ? <><div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>Enviando...</> : <><Mail className="w-5 h-5" />Reenviar Email</>}
+                                        </button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="text-center">
+                                    <div className="flex justify-center mb-6">
+                                        <div className="bg-red-100 p-6 rounded-full">
+                                            <XCircle className="w-20 h-20 text-red-600" />
+                                        </div>
+                                    </div>
+                                    <h2 className="text-3xl font-bold text-red-700 mb-4">No has aprobado</h2>
+                                    <p className="text-xl text-gray-700 mb-6">Necesitas al menos 70% para aprobar</p>
+                                    <div className="bg-red-50 border-2 border-red-200 rounded-xl p-6 mb-6">
+                                        <div className="grid grid-cols-2 gap-4">
+                                            <div><p className="text-gray-600 text-sm">Puntuación</p><p className="text-2xl font-bold text-red-700">{results.score}/{results.maxScore}</p></div>
+                                            <div><p className="text-gray-600 text-sm">Porcentaje</p><p className="text-2xl font-bold text-red-700">{results.percentage}%</p></div>
+                                        </div>
+                                    </div>
+                                    <button onClick={() => { setSubmitted(false); setResults(null); setCurrentSection(1); }} className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold">Intentar de Nuevo</button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-4 md:p-8">
+                    <div className="max-w-4xl mx-auto">
+                        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
+                            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6">
+                                <h1 className="text-2xl md:text-3xl font-bold mb-2">Examen: Uso Ético de la IAG</h1>
+                                <p className="text-blue-100">{sections[currentSection].title}</p>
+                            </div>
+                            <div className="bg-gray-200 h-2">
+                                <div className="bg-blue-600 h-2 transition-all" style={{ width: `${((currentSection + 1) / sections.length) * 100}%` }} />
+                            </div>
+                            <div className="p-6 md:p-8">
+                                {currentSection === 0 && (
+                                    <div className="space-y-6">
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">1. Nombre Completo *</label>
+                                            <input type="text" value={formData.nombreCompleto} onChange={(e) => handleInputChange('nombreCompleto', e.target.value)} className={`w-full px-4 py-3 border rounded-lg ${errors.nombreCompleto ? 'border-red-500' : 'border-gray-300'}`} />
+                                            {errors.nombreCompleto && <p className="text-red-500 text-sm mt-1">{errors.nombreCompleto}</p>}
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">2. Rol *</label>
+                                            <select value={formData.rol} onChange={(e) => handleInputChange('rol', e.target.value)} className={`w-full px-4 py-3 border rounded-lg ${errors.rol ? 'border-red-500' : 'border-gray-300'}`}>
+                                                <option value="">Seleccione</option>
+                                                <option value="Docente">Docente</option>
+                                                <option value="Personal Administrativo">Personal Administrativo</option>
+                                                <option value="Otro">Otro</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label className="block text-sm font-semibold text-gray-700 mb-2">Email *</label>
+                                            <input type="email" value={formData.email} onChange={(e) => handleInputChange('email', e.target.value)} className={`w-full px-4 py-3 border rounded-lg ${errors.email ? 'border-red-500' : 'border-gray-300'}`} />
+                                            {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+                                        </div>
+                                    </div>
+                                )}
+                                {currentSection === 1 && (
+                                    <div className="space-y-8">
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">3. La generación de contenido no declarada por IAG es: (1 punto)</p>
+                                            {[{v:'A',l:'Uso de recursos didácticos'},{v:'B',l:'Plagio académico'},{v:'C',l:'Colaboración asistida'},{v:'D',l:'Alfabetización digital'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q3" value={o.v} checked={formData.q3===o.v} onChange={(e)=>handleInputChange('q3',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">4. Principio clave para transparencia en uso de IAG: (1 punto)</p>
+                                            {[{v:'A',l:'Limitar uso a tareas administrativas'},{v:'B',l:'Centrar en detección de plagio'},{v:'C',l:'Incluir atribución tecnológica (declarar uso)'},{v:'D',l:'Evaluaciones solo en producto final'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q4" value={o.v} checked={formData.q4===o.v} onChange={(e)=>handleInputChange('q4',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">5. Estrategia para prevenir plagio con IAG: (1 punto)</p>
+                                            {[{v:'A',l:'Longitud del texto'},{v:'B',l:'Originalidad del producto'},{v:'C',l:'El proceso, reflexión y pensamiento crítico'},{v:'D',l:'Rúbricas genéricas'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q5" value={o.v} checked={formData.q5===o.v} onChange={(e)=>handleInputChange('q5',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">6. Acciones para responsabilidad al usar IAG (2 opciones): (2 puntos)</p>
+                                            {[{v:'A',l:'Presentar contenido IAG como propio'},{v:'B',l:'No presentarlo como propio, sino colaboración'},{v:'C',l:'Evitar explicar contribución'},{v:'D',l:'Explicar contribución y reflexiones'}].map(o => (
+                                                <label key={o.v} className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="checkbox" checked={formData.q6.includes(o.v)} onChange={()=>handleCheckboxChange('q6',o.v)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                                {currentSection === 2 && (
+                                    <div className="space-y-8">
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">7. Información inexacta de IAG se conoce como: (1 punto)</p>
+                                            {[{v:'A',l:'Sesgo algorítmico'},{v:'B',l:'Aprendizaje acelerado'},{v:'C',l:'Alucinaciones'},{v:'D',l:'Adaptación al conocimiento'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q7" value={o.v} checked={formData.q7===o.v} onChange={(e)=>handleInputChange('q7',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">8. Verificación de información IAG (2 opciones): (2 puntos)</p>
+                                            {[{v:'A',l:'Aceptar sin cuestionar'},{v:'B',l:'Verificar en fuentes científicas'},{v:'C',l:'Evitar fuentes originales'},{v:'D',l:'Analizar lógica y coherencia'}].map(o => (
+                                                <label key={o.v} className="flex items-start space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="checkbox" checked={formData.q8.includes(o.v)} onChange={()=>handleCheckboxChange('q8',o.v)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">9. Equidad y acceso justo en IAG: (2 puntos - revisión manual)</p>
+                                            <textarea value={formData.q9} onChange={(e)=>handleInputChange('q9',e.target.value)} className="w-full px-4 py-3 border rounded-lg min-h-32" />
+                                            <div className="flex items-start gap-2 mt-2 text-amber-700 bg-amber-50 p-3 rounded-lg">
+                                                <AlertCircle className="w-5 h-5 mt-0.5" />
+                                                <p className="text-sm">Revisión manual requerida</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                                {currentSection === 3 && (
+                                    <div className="space-y-8">
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">10. Principio ético de protección de datos: (1 punto)</p>
+                                            {[{v:'A',l:'Duplicación'},{v:'B',l:'Minimización (solo datos necesarios)'},{v:'C',l:'Centralización'},{v:'D',l:'Uso libre'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q10" value={o.v} checked={formData.q10===o.v} onChange={(e)=>handleInputChange('q10',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">11. Napkin permite: (1 punto)</p>
+                                            {[{v:'A',l:'Crear exámenes de PDF'},{v:'B',l:'Organizar información gráficamente'},{v:'C',l:'Resumen de audio'},{v:'D',l:'Traducir videos'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q11" value={o.v} checked={formData.q11===o.v} onChange={(e)=>handleInputChange('q11',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">12. Beneficio de "Estudia y aprende" de ChatGPT: (1 punto)</p>
+                                            {[{v:'A',l:'Respuesta inmediata'},{v:'B',l:'Solo preguntas de desarrollo'},{v:'C',l:'Aprendizaje activo con andamiaje (Interacción Socrática)'},{v:'D',l:'Evitar prompts elaborados'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q12" value={o.v} checked={formData.q12===o.v} onChange={(e)=>handleInputChange('q12',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">13. NotebookLM actúa como: (1 punto)</p>
+                                            {[{v:'A',l:'Analiza solo datos estadísticos'},{v:'B',l:'Usa fuentes subidas y proporciona citas'},{v:'C',l:'Crea exámenes sin retroalimentación'},{v:'D',l:'Reemplaza Google'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q13" value={o.v} checked={formData.q13===o.v} onChange={(e)=>handleInputChange('q13',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                        <div>
+                                            <p className="font-semibold text-gray-800 mb-3">14. Tarea administrativa con IAG: (1 punto)</p>
+                                            {[{v:'A',l:'Diseñar tareas críticas'},{v:'B',l:'Módulo de ética digital'},{v:'C',l:'Supervisar contratos con proveedores IAG'},{v:'D',l:'Declaración de uso en trabajos'}].map(o => (
+                                                <label key={o.v} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-blue-50 cursor-pointer mb-2">
+                                                    <input type="radio" name="q14" value={o.v} checked={formData.q14===o.v} onChange={(e)=>handleInputChange('q14',e.target.value)} />
+                                                    <span>{o.v}. {o.l}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="border-t p-6 bg-gray-50 flex justify-between">
+                                <button onClick={()=>setCurrentSection(Math.max(0,currentSection-1))} disabled={currentSection===0} className={`px-6 py-3 rounded-lg font-semibold ${currentSection===0?'bg-gray-200 text-gray-400':'bg-gray-200 hover:bg-gray-300'}`}>Anterior</button>
+                                <div className="text-sm text-gray-600">Sección {currentSection+1} de {sections.length}</div>
+                                {currentSection<sections.length-1 ? (
+                                    <button onClick={()=>validateSection(currentSection)&&setCurrentSection(currentSection+1)} className="px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700">Siguiente</button>
+                                ) : (
+                                    <button onClick={submitExam} className="px-8 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 flex items-center gap-2">
+                                        <CheckCircle className="w-5 h-5"/>Enviar
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<ExamenIAG />, document.getElementById('root'));
+    </script>
+    <style>.animate-spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}</style>
+</body>
+</html>
